@@ -29,6 +29,12 @@ class TestTasks(unittest.TestCase):
   filtradas = pendientes(tareas, "estudio")
   self.assertEqual([t["titulo"] for t in filtradas], ["Repasar"])
 
+ def test_pendientes_categoria_inexistente(self):
+  tareas = []
+  agregar_tarea(tareas, "Practicar", "estudio")
+  agregar_tarea(tareas, "Ordenar cables", "laboratorio")
+  self.assertEqual(pendientes(tareas, "deportes"), [])
+
  def test_pendientes_sin_categoria(self):
   tareas = []
   agregar_tarea(tareas, "Practicar", "estudio")

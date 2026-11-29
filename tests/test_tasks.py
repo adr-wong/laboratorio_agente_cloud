@@ -1,5 +1,5 @@
 import unittest
-from tasks import agregar_tarea, completar_tarea, pendientes
+from tasks import agregar_tarea, completar_tarea, pendientes, borrar_tarea
 
 class TestTasks(unittest.TestCase):
  def test_agregar_tarea(self):
@@ -46,6 +46,38 @@ class TestTasks(unittest.TestCase):
   agregar_tarea(tareas, "Practicar")
   completar_tarea(tareas, 1)
   self.assertEqual(pendientes(tareas), [])
+
+ def test_borrar_tarea_por_id(self):
+  tareas = []
+  agregar_tarea(tareas, "Practicar", "estudio")
+  agregar_tarea(tareas, "Ordenar cables", "laboratorio")
+  eliminada = borrar_tarea(tareas, 1)
+  self.assertEqual(eliminada["titulo"], "Practicar")
+  self.assertEqual([t["id"] for t in tareas], [2])
+
+ def test_borrar_tarea_sin_id(self):
+  tareas = []
+  agregar_tarea(tareas, "Practicar")
+  with self.assertRaises(ValueError):
+   borrar_tarea(tareas)
+  self.assertEqual(len(tareas), 1)
+
+ def test_borrar_tarea_id_invalido(self):
+  tareas = []
+  agregar_tarea(tareas, "Practicar")
+  with self.assertRaises(ValueError):
+   borrar_tarea(tareas, 99)
+  self.assertEqual(len(tareas), 1)
+
+ def test_ids_no_se_repiten_al_borrar(self):
+  tareas = []
+  agregar_tarea(tareas, "Practicar")
+  agregar_tarea(tareas, "Ordenar cables")
+  agregar_tarea(tareas, "Repasar")
+  borrar_tarea(tareas, 2)
+  nueva = agregar_tarea(tareas, "Descansar")
+  self.assertEqual(nueva["id"], 4)
+  self.assertEqual(len({t["id"] for t in tareas}), len(tareas))
    
 if __name__ == "__main__":
  unittest.main()
